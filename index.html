@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ELITE-IDENTITY.SYSTEM"> <meta property="og:title" content="VERIFIED SECURE REDIRECT">
+    <meta property="og:description" content="Identity Authentication Successful. Proceeding to encrypted destination.">
+    <meta property="og:image" content="https://img.icons8.com/nolan/512/security-shield.png">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X | Identity Transformation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #000; color: #fff; font-family: 'Inter', sans-serif; overflow: hidden; }
+        #canvas { position: fixed; top: 0; left: 0; z-index: -1; opacity: 0.3; }
+        .success-glow { text-shadow: 0 0 40px rgba(34, 211, 238, 0.6); }
+        .input-bar { border-bottom: 1px solid #111; transition: 0.4s; }
+        .input-bar:focus { border-color: #fff; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <canvas id="canvas"></canvas>
+
+    <div id="redirector" class="hidden fixed inset-0 bg-black z-50 flex flex-col items-center justify-center">
+        <div class="w-16 h-16 border-4 border-zinc-800 border-t-white rounded-full animate-spin mb-8"></div>
+        <h1 class="text-xs tracking-[1em] uppercase font-bold text-zinc-500">Decrypting Identity...</h1>
+    </div>
+
+    <div id="app" class="w-full max-w-2xl p-12 text-center">
+        <div id="builder">
+            <h1 class="text-8xl font-black italic tracking-tighter mb-4">IDENTITY</h1>
+            <p class="text-zinc-600 tracking-[0.6em] text-[10px] uppercase mb-20">The end of traditional links</p>
+            
+            <div class="space-y-8 max-w-sm mx-auto">
+                <input type="url" id="longUrl" placeholder="TARGET URL" class="w-full bg-transparent input-bar py-4 text-center text-xl outline-none uppercase placeholder:text-zinc-900">
+                <input type="text" id="customName" placeholder="CUSTOM IDENTITY" class="w-full bg-transparent input-bar py-4 text-center text-4xl font-black outline-none uppercase text-cyan-400 placeholder:text-zinc-900">
+                <button onclick="transform()" id="genBtn" class="mt-12 w-full border border-zinc-800 py-6 font-bold hover:bg-white hover:text-black transition-all text-xs tracking-widest">
+                    INITIALIZE MASK
+                </button>
+            </div>
+        </div>
+
+        <div id="success" class="hidden">
+            <p class="text-zinc-700 text-xs font-bold tracking-[0.4em] mb-12 uppercase italic">Mask Active: Shared Preview will show Brand Name</p>
+            <h2 id="finalId" class="text-7xl md:text-9xl font-black mb-16 tracking-tighter uppercase success-glow"></h2>
+            <div class="flex flex-col items-center gap-8">
+                <button onclick="copy()" id="copyBtn" class="bg-white text-black px-14 py-5 rounded-full font-black text-sm tracking-widest hover:bg-cyan-400 transition-all">
+                    COPY BRANDED LINK
+                </button>
+                <button onclick="location.reload()" class="text-zinc-700 hover:text-white transition-all text-[10px] uppercase font-bold tracking-widest">Destroy & Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = "https://script.google.com/macros/s/AKfycbxBX-7ekXFdNVppSHIhd9xy-RkJjQI33ToBB1I4NWM0T_VMhu9bIIha-65CT2xLDaQM/exec"; 
+        const BASE = window.location.origin + window.location.pathname;
+
+        // 1. THE BOUNCE ENGINE
+        window.onload = () => {
+            const id = window.location.search.substring(1);
+            if (id.length > 0) {
+                document.getElementById('app').classList.add('hidden');
+                document.getElementById('redirector').classList.remove('hidden');
+                fetch(`${API}?find=${encodeURIComponent(id)}`)
+                    .then(r => r.text())
+                    .then(url => {
+                        if(url !== "NULL") window.location.replace(url);
+                        else window.location.href = BASE;
+                    });
+            }
+        }
+
+        // 2. THE TRANSFORMATION
+        function transform() {
+            const url = document.getElementById('longUrl').value;
+            const custom = document.getElementById('customName').value;
+            if(!url || !custom) return;
+
+            document.getElementById('genBtn').innerText = "VIRTUALIZING...";
+
+            const cb = 'id_' + Date.now();
+            window[cb] = (d) => {
+                document.getElementById('builder').classList.add('hidden');
+                document.getElementById('success').classList.remove('hidden');
+                document.getElementById('finalId').innerText = d.name;
+                window.identityLink = `${BASE}?${d.name}`;
+            }
+
+            const s = document.createElement('script');
+            s.src = `${API}?url=${encodeURIComponent(url)}&custom=${encodeURIComponent(custom)}&callback=${cb}`;
+            document.body.appendChild(s);
+        }
+
+        function copy() {
+            navigator.clipboard.writeText(window.identityLink);
+            document.getElementById('copyBtn').innerText = "COPIED";
+            setTimeout(() => { document.getElementById('copyBtn').innerText = "COPY BRANDED LINK"; }, 2000);
+        }
+
+        // 3. BACKGROUND ANIMATION
+        const c = document.getElementById('canvas');
+        const x = c.getContext('2d');
+        let pts = [];
+        function rs() { c.width = window.innerWidth; c.height = window.innerHeight; }
+        window.onresize = rs; rs();
+        for(let i=0; i<150; i++) pts.push({x:Math.random()*c.width, y:Math.random()*c.height, s:Math.random()});
+        function animate() {
+            x.clearRect(0,0,c.width,c.height);
+            x.fillStyle = "#111";
+            pts.forEach(p => { x.beginPath(); x.arc(p.x, p.y-=0.5, p.s, 0, 7); x.fill(); if(p.y<0) p.y=c.height; });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
